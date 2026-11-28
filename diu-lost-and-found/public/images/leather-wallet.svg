@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="leatherGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="50%" stop-color="#291204"/>
+      <stop offset="100%" stop-color="#1c0a02"/>
+    </linearGradient>
+    <linearGradient id="innerLeather" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5a2408"/>
+      <stop offset="100%" stop-color="#3b1704"/>
+    </linearGradient>
+    <linearGradient id="busPassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="walletShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="600" height="450" fill="#f8fafc"/>
+  <circle cx="300" cy="225" r="200" fill="#e2e8f0" opacity="0.4"/>
+
+  <!-- Metal Key Ring Beside Wallet -->
+  <g transform="translate(110, 240)">
+    <circle cx="40" cy="40" r="25" fill="none" stroke="#94a3b8" stroke-width="5"/>
+    <!-- Key 1 -->
+    <path d="M55 55 L95 95 L90 100 L85 95 L80 100 L75 95 L70 100 L60 90 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+    <!-- Key 2 -->
+    <path d="M45 65 L60 115 L50 118 L48 110 L42 112 L40 105 L35 106 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+  </g>
+
+  <g filter="url(#walletShadow)">
+    <!-- Main Bi-fold Wallet Body (Opened/Slightly Angled) -->
+    <rect x="170" y="80" width="340" height="260" rx="16" fill="url(#leatherGrad)" stroke="#1c0a02" stroke-width="2"/>
+    
+    <!-- Fine Peripheral Stitching -->
+    <rect x="176" y="86" width="328" height="248" rx="12" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.8"/>
+
+    <!-- Center Fold Spine Line -->
+    <line x1="340" y1="80" x2="340" y2="340" stroke="#1c0a02" stroke-width="6"/>
+    <line x1="340" y1="80" x2="340" y2="340" stroke="#78350f" stroke-width="1.5"/>
+
+    <!-- Left Flap: Cash & Bill Pocket Slot -->
+    <rect x="180" y="90" width="150" height="240" rx="10" fill="url(#innerLeather)"/>
+    
+    <!-- Banknote / Cash protruding from back pocket -->
+    <rect x="190" y="94" width="130" height="40" rx="4" fill="#86efac" stroke="#22c55e" stroke-width="1"/>
+    <text x="200" y="112" font-family="monospace" font-weight="bold" font-size="12" fill="#15803d">৳ 500</text>
+    <text x="290" y="112" font-family="sans-serif" font-weight="bold" font-size="8" fill="#15803d">BANGLADESH</text>
+
+    <!-- Card Slot 1 (Tiered) -->
+    <path d="M185 140 L325 140 L325 175 L185 175 Z" fill="#451a03" stroke="#291204" stroke-width="1"/>
+    <line x1="185" y1="140" x2="325" y2="140" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3"/>
+
+    <!-- Card Slot 2 (Tiered) -->
+    <path d="M185 180 L325 180 L325 220 L185 220 Z" fill="#3b1704" stroke="#291204" stroke-width="1"/>
+    <line x1="185" y1="180" x2="325" y2="180" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3"/>
+
+    <!-- Right Flap: Clear Photo ID / Transit Pass Window -->
+    <rect x="350" y="90" width="150" height="240" rx="10" fill="url(#innerLeather)"/>
+
+    <!-- DIU Smart Bus Pass Protruding from Right Window Slot -->
+    <g transform="translate(355, 110)">
+      <!-- DIU Transit Card Body -->
+      <rect x="0" y="0" width="140" height="100" rx="8" fill="url(#busPassGrad)" stroke="#064e3b" stroke-width="1.5"/>
+      <rect x="8" y="8" width="124" height="20" rx="4" fill="#ffffff"/>
+      <text x="14" y="22" font-family="sans-serif" font-weight="bold" font-size="9" fill="#047857">DIU TRANSPORT PASS</text>
+      
+      <!-- Student Transit Info -->
+      <text x="12" y="44" font-family="sans-serif" font-weight="bold" font-size="8" fill="#ffffff">ROUTE: ASHULIA - DHANMONDI</text>
+      <text x="12" y="58" font-family="monospace" font-weight="bold" font-size="8" fill="#a7f3d0">PASS NO: TR-2026-8899</text>
+      <text x="12" y="72" font-family="sans-serif" font-size="7" fill="#e2e8f0">HOLDER: KAZI FAHIM</text>
+
+      <rect x="95" y="48" width="35" height="35" rx="3" fill="#ffffff"/>
+      <circle cx="112" cy="62" r="7" fill="#047857"/>
+      <text x="112" y="80" font-family="monospace" font-size="6" fill="#064e3b" text-anchor="middle">AUTHORIZED</text>
+    </g>
+
+    <!-- Clear ID Window Rim Frame -->
+    <rect x="352" y="160" width="146" height="155" rx="8" fill="#291204" fill-opacity="0.5" stroke="#78350f" stroke-width="1.5"/>
+    <line x1="352" y1="160" x2="498" y2="160" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+    <!-- Embossed Leather Branding -->
+    <text x="425" y="270" font-family="system-ui, sans-serif" font-weight="900" font-size="10" fill="#92400e" letter-spacing="1" text-anchor="middle">GENUINE LEATHER</text>
+    <text x="425" y="285" font-family="sans-serif" font-weight="bold" font-size="8" fill="#78350f" text-anchor="middle">FOUND AT GREEN GARDEN</text>
+  </g>
+</svg>

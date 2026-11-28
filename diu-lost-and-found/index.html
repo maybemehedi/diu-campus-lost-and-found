@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIU Lost & Found | Daffodil International University</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            diu: {
+              green: '#006a4e',
+              emerald: '#059669',
+              dark: '#064e3b',
+              accent: '#f59e0b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-between">
+
+  <!-- Shared Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- Hero Banner -->
+  <header class="bg-gradient-to-r from-emerald-900 via-teal-900 to-cyan-950 text-white py-12 px-4 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-300 border border-white/20 mb-3 backdrop-blur-md">
+          <span>🏛️</span> Daffodil International University Smart Campus
+        </span>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
+          DIU Lost & Found
+        </h1>
+        <p class="text-emerald-100/90 text-sm sm:text-base mt-2">
+          Lost something in Knowledge Tower, Library, or transport? Find it here or report what you've found to return it safely to its rightful owner.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Feed & Search / Filter Section -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    
+    <!-- Search & Filter Controls Card -->
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-8">
+      
+      <!-- Top Row: Search Bar & Type Tabs -->
+      <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between mb-5">
+        
+        <!-- Instant Search Input -->
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </span>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Search by title, location, category, description..." 
+            class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+          >
+          <button id="clear-search-btn" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 text-lg">
+            &times;
+          </button>
+        </div>
+
+        <!-- Type Tabs (All / Lost / Found) -->
+        <div class="inline-flex bg-slate-100 p-1.5 rounded-2xl self-start lg:self-auto w-full sm:w-auto">
+          <button data-type="all" class="type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition bg-white text-emerald-950 shadow-sm">
+            All Items
+          </button>
+          <button data-type="lost" class="type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition text-slate-600 hover:text-slate-900">
+            🔍 Lost Only
+          </button>
+          <button data-type="found" class="type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition text-slate-600 hover:text-slate-900">
+            🎁 Found Only
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Multi-Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
+        
+        <!-- Campus Location Filter -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Campus Location</label>
+          <select id="filter-location" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none transition">
+            <option value="all">All Locations (DIU)</option>
+            <!-- Populated via JS -->
+          </select>
+        </div>
+
+        <!-- Category Filter -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Category</label>
+          <select id="filter-category" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none transition">
+            <option value="all">All Categories</option>
+            <!-- Populated via JS -->
+          </select>
+        </div>
+
+        <!-- Status Filter (Open / Returned) -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Status</label>
+          <select id="filter-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none transition">
+            <option value="all">All Statuses</option>
+            <option value="open">🟢 Open (Active)</option>
+            <option value="claimed">🔵 Claimed (In Verification)</option>
+            <option value="returned">⚪ Returned to Owner</option>
+          </select>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="flex items-end">
+          <button id="reset-filters-btn" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1.5 h-[38px]">
+            <span>🔄</span> Reset Filters
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Active Filters Summary & Count -->
+    <div class="flex items-center justify-between mb-6 px-1">
+      <div class="text-xs sm:text-sm text-slate-600 font-medium">
+        Showing <span id="items-count" class="font-bold text-emerald-800">0</span> items
+      </div>
+      <div id="live-indicator" class="flex items-center gap-2 text-xs text-emerald-700 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        Live Feed
+      </div>
+    </div>
+
+    <!-- Items Grid Container -->
+    <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Loading Skeleton -->
+      <div class="animate-pulse bg-white rounded-3xl p-5 border border-slate-200 h-80 flex flex-col justify-between">
+        <div class="bg-slate-200 h-40 rounded-2xl mb-4"></div>
+        <div class="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
+        <div class="h-3 bg-slate-200 rounded w-1/2"></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-6">
+      <div class="text-5xl mb-3">🔍</div>
+      <h3 class="text-base font-bold text-slate-800">No matching items found</h3>
+      <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
+        Try adjusting your search query, selecting different campus locations, or clearing your active filters.
+      </p>
+      <button id="empty-reset-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow">
+        Clear All Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Production Clean Footer with subtle Reset Demo Data link -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        © Daffodil International University | Lost & Found System • Ashulia Campus
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Student Services Directorate</span>
+        <button id="footer-reset-demo" class="text-slate-400 hover:text-slate-600 text-[11px] underline decoration-dotted transition" title="Reset and seed realistic DIU demo items">
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { renderNavbar } from "./js/navbar.js";
+    import { CAMPUS_LOCATIONS, CATEGORIES, ITEM_STATUS } from "./js/constants.js";
+    import { getItems } from "./js/items.js";
+    import { seedDemoData } from "./js/seed.js";
+    import { initAuthListener } from "./js/auth.js";
+
+    // Mount Navbar
+    renderNavbar("home");
+
+    let currentUser = null;
+    initAuthListener((user) => {
+      currentUser = user;
+    });
+
+    // Populate Filters
+    const locSelect = document.getElementById("filter-location");
+    CAMPUS_LOCATIONS.forEach(loc => {
+      const opt = document.createElement("option");
+      opt.value = loc;
+      opt.textContent = loc;
+      locSelect.appendChild(opt);
+    });
+
+    const catSelect = document.getElementById("filter-category");
+    CATEGORIES.forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      catSelect.appendChild(opt);
+    });
+
+    // State
+    let allItems = [];
+    let currentTypeFilter = "all";
+
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("clear-search-btn");
+    const statusSelect = document.getElementById("filter-status");
+    const itemsGrid = document.getElementById("items-grid");
+    const emptyState = document.getElementById("empty-state");
+    const countDisplay = document.getElementById("items-count");
+    const typeButtons = document.querySelectorAll(".type-tab-btn");
+
+    // Fetch Items from Firestore / Local Storage
+    async function loadFeed() {
+      try {
+        allItems = await getItems();
+        applyFilters();
+      } catch (err) {
+        console.error("Failed to load feed:", err);
+        itemsGrid.innerHTML = `
+          <div class="col-span-full bg-red-50 border border-red-200 text-red-800 rounded-2xl p-6 text-center">
+            <p class="font-bold text-sm">Unable to load feed</p>
+            <p class="text-xs mt-1 text-red-600">Please check your network connection or try resetting demo data below.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Filter Logic
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      const location = locSelect.value;
+      const category = catSelect.value;
+      const status = statusSelect.value;
+
+      const filtered = allItems.filter(item => {
+        // Keyword Search
+        if (query) {
+          const matchTitle = item.title?.toLowerCase().includes(query);
+          const matchDesc = item.description?.toLowerCase().includes(query);
+          const matchLoc = item.location?.toLowerCase().includes(query);
+          const matchCat = item.category?.toLowerCase().includes(query);
+          const matchReporter = item.reporterName?.toLowerCase().includes(query);
+          if (!matchTitle && !matchDesc && !matchLoc && !matchCat && !matchReporter) {
+            return false;
+          }
+        }
+
+        // Type filter
+        if (currentTypeFilter !== "all" && item.type !== currentTypeFilter) {
+          return false;
+        }
+
+        // Location filter
+        if (location !== "all" && item.location !== location) {
+          return false;
+        }
+
+        // Category filter
+        if (category !== "all" && item.category !== category) {
+          return false;
+        }
+
+        // Status filter
+        if (status !== "all" && item.status !== status) {
+          return false;
+        }
+
+        return true;
+      });
+
+      renderItems(filtered);
+    }
+
+    // Render Items
+    function renderItems(items) {
+      countDisplay.textContent = items.length;
+
+      if (items.length === 0) {
+        itemsGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      itemsGrid.innerHTML = items.map(item => {
+        const isLost = item.type === "lost";
+        const typeBadge = isLost 
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1"><span>🔍</span> LOST</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1"><span>🎁</span> FOUND</span>`;
+
+        let statusBadge = "";
+        if (item.status === "open") {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-800">🟢 Open</span>`;
+        } else if (item.status === "claimed") {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">🔵 Claimed</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">⚪ Returned</span>`;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl shadow-sm hover:shadow-md border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1">
+            <!-- Image with status badge overlay -->
+            <div class="relative h-48 bg-slate-100 overflow-hidden">
+              <img 
+                src="${item.imageUrl || 'public/images/default-item.svg'}" 
+                alt="${item.title}" 
+                class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                loading="lazy"
+                onerror="this.src='public/images/default-item.svg'"
+              >
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                ${typeBadge}
+              </div>
+              <div class="absolute top-3 right-3">
+                ${statusBadge}
+              </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-5 flex flex-col flex-grow justify-between space-y-4">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-500 mb-1">
+                  <span class="bg-slate-100 px-2 py-0.5 rounded-md text-slate-700">${item.category}</span>
+                  <span>•</span>
+                  <span>📅 ${item.date || 'Recent'}</span>
+                </div>
+                
+                <h3 class="font-bold text-base text-slate-900 line-clamp-1 leading-snug">
+                  ${item.title}
+                </h3>
+                
+                <p class="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed">
+                  ${item.description}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                  <span class="flex items-center gap-1 font-medium text-slate-700 truncate max-w-[200px]" title="${item.location}">
+                    <span class="text-emerald-700">📍</span> ${item.location}
+                  </span>
+                  <span class="text-[11px] text-slate-400 font-mono">${item.reporterStudentId || ''}</span>
+                </div>
+
+                <a 
+                  href="item-details.html?id=${item.id}" 
+                  class="w-full py-2.5 px-4 bg-slate-900 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  <span>View Details</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Event Listeners
+    searchInput.addEventListener("input", () => {
+      clearSearchBtn.classList.toggle("hidden", !searchInput.value);
+      applyFilters();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      applyFilters();
+    });
+
+    // Type Tabs
+    typeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        typeButtons.forEach(b => {
+          b.className = "type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition text-slate-600 hover:text-slate-900";
+        });
+        btn.className = "type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition bg-white text-emerald-950 shadow-sm";
+        currentTypeFilter = btn.dataset.type;
+        applyFilters();
+      });
+    });
+
+    // Multi-filters change events
+    locSelect.addEventListener("change", applyFilters);
+    catSelect.addEventListener("change", applyFilters);
+    statusSelect.addEventListener("change", applyFilters);
+
+    // Reset Filters
+    function resetFilters() {
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      locSelect.value = "all";
+      catSelect.value = "all";
+      statusSelect.value = "all";
+      currentTypeFilter = "all";
+      typeButtons.forEach(b => {
+        if (b.dataset.type === "all") {
+          b.className = "type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition bg-white text-emerald-950 shadow-sm";
+        } else {
+          b.className = "type-tab-btn flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition text-slate-600 hover:text-slate-900";
+        }
+      });
+      applyFilters();
+    }
+
+    document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+    document.getElementById("empty-reset-btn")?.addEventListener("click", resetFilters);
+
+    // Subtle Footer "Reset Demo Data" link
+    document.getElementById("footer-reset-demo")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (confirm("Reset demo dataset to fresh DIU campus items (Casio calculator, ID card, umbrella, power bank, notes, wallet)?")) {
+        try {
+          await seedDemoData(currentUser, true);
+          alert("Demo dataset refreshed successfully!");
+          await loadFeed();
+        } catch (err) {
+          console.error(err);
+          alert("Error: " + err.message);
+        }
+      }
+    });
+
+    // Initialize
+    loadFeed();
+  </script>
+</body>
+</html>

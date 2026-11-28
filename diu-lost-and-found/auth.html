@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication | DIU Lost & Found</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            diu: {
+              green: '#006a4e',
+              emerald: '#059669',
+              dark: '#064e3b',
+              accent: '#f59e0b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-between">
+
+  <!-- Shared Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- Auth Main Container -->
+  <main class="flex-grow flex items-center justify-center px-4 py-10">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+      
+      <!-- Card Header -->
+      <div class="bg-gradient-to-r from-emerald-800 to-teal-800 p-6 text-white text-center">
+        <div class="w-12 h-12 bg-white/10 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-2 backdrop-blur-sm">
+          🎓
+        </div>
+        <h2 class="text-xl font-bold tracking-tight">DIU Student Portal</h2>
+        <p class="text-xs text-emerald-200 mt-1">Daffodil International University - Lost & Found</p>
+
+        <!-- Tabs -->
+        <div class="flex bg-emerald-950/40 p-1 rounded-xl mt-5">
+          <button id="tab-login-btn" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-900 shadow">
+            Sign In
+          </button>
+          <button id="tab-register-btn" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-emerald-200 hover:text-white">
+            Register Account
+          </button>
+        </div>
+      </div>
+
+      <!-- Alert / Status Notice -->
+      <div id="auth-alert" class="hidden m-6 mb-0 p-3 rounded-xl text-xs font-medium"></div>
+
+      <!-- Login Form -->
+      <div id="login-container" class="p-6 sm:p-8 space-y-4">
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">DIU Email</label>
+            <input 
+              type="email" 
+              id="login-email" 
+              required
+              placeholder="student@diu.edu.bd" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+            >
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+            <input 
+              type="password" 
+              id="login-password" 
+              required
+              placeholder="••••••••" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+            >
+          </div>
+
+          <button 
+            type="submit" 
+            id="login-submit-btn"
+            class="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+          >
+            <span>Sign In to Portal</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-container" class="hidden p-6 sm:p-8 space-y-4">
+        <form id="register-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
+            <input 
+              type="text" 
+              id="reg-name" 
+              required
+              placeholder="e.g. Mehedi Hasan" 
+              class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+            >
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Student ID</label>
+              <input 
+                type="text" 
+                id="reg-studentid" 
+                required
+                placeholder="251-15-XXXX" 
+                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+              >
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Department</label>
+              <select 
+                id="reg-department" 
+                required
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+              >
+                <!-- Populated dynamically from constants.js -->
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">DIU Email</label>
+            <input 
+              type="email" 
+              id="reg-email" 
+              required
+              placeholder="student@diu.edu.bd" 
+              class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number</label>
+            <input 
+              type="tel" 
+              id="reg-phone" 
+              required
+              placeholder="017XXXXXXXX" 
+              class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+            >
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+              <input 
+                type="password" 
+                id="reg-password" 
+                required
+                minlength="6"
+                placeholder="••••••••" 
+                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+              >
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Confirm Password</label>
+              <input 
+                type="password" 
+                id="reg-confirm-password" 
+                required
+                minlength="6"
+                placeholder="••••••••" 
+                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+              >
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            id="register-submit-btn"
+            class="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 mt-2"
+          >
+            <span>Create Student Account</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        © Daffodil International University | Lost & Found System • Ashulia Campus
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Student Services Directorate
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { renderNavbar } from "./js/navbar.js";
+    import { DEPARTMENTS } from "./js/constants.js";
+    import { registerUser, loginUser, initAuthListener } from "./js/auth.js";
+
+    // Mount Navbar
+    renderNavbar("auth");
+
+    // Populate Departments Dropdown
+    const deptSelect = document.getElementById("reg-department");
+    DEPARTMENTS.forEach(dept => {
+      const opt = document.createElement("option");
+      opt.value = dept;
+      opt.textContent = dept;
+      deptSelect.appendChild(opt);
+    });
+
+    // Tab Switching
+    const tabLogin = document.getElementById("tab-login-btn");
+    const tabRegister = document.getElementById("tab-register-btn");
+    const loginContainer = document.getElementById("login-container");
+    const registerContainer = document.getElementById("register-container");
+    const alertBox = document.getElementById("auth-alert");
+
+    function showAlert(msg, isError = true) {
+      alertBox.textContent = msg;
+      alertBox.className = `m-6 mb-0 p-3 rounded-xl text-xs font-medium ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`;
+      alertBox.classList.remove("hidden");
+    }
+
+    function clearAlert() {
+      alertBox.classList.add("hidden");
+    }
+
+    tabLogin.addEventListener("click", () => {
+      clearAlert();
+      tabLogin.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-900 shadow";
+      tabRegister.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-emerald-200 hover:text-white";
+      loginContainer.classList.remove("hidden");
+      registerContainer.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      clearAlert();
+      tabRegister.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-900 shadow";
+      tabLogin.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-emerald-200 hover:text-white";
+      registerContainer.classList.remove("hidden");
+      loginContainer.classList.add("hidden");
+    });
+
+    // Check if user is already signed in
+    initAuthListener((user) => {
+      if (user) {
+        // Redirect to home if logged in
+        window.location.href = "index.html";
+      }
+    });
+
+    // Handle Login
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const email = document.getElementById("login-email").value;
+      const pass = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-submit-btn");
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-1">⌛</span> Signing In...`;
+
+      try {
+        await loginUser(email, pass);
+        showAlert("Login successful! Redirecting...", false);
+        setTimeout(() => window.location.href = "index.html", 600);
+      } catch (err) {
+        console.error(err);
+        showAlert(err.message || "Failed to sign in. Please check your credentials.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Sign In to Portal</span>`;
+      }
+    });
+
+    // Handle Registration
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const fullName = document.getElementById("reg-name").value;
+      const studentId = document.getElementById("reg-studentid").value;
+      const department = document.getElementById("reg-department").value;
+      const email = document.getElementById("reg-email").value;
+      const phone = document.getElementById("reg-phone").value;
+      const password = document.getElementById("reg-password").value;
+      const confirmPassword = document.getElementById("reg-confirm-password").value;
+
+      if (password !== confirmPassword) {
+        showAlert("Passwords do not match.");
+        return;
+      }
+
+      if (password.length < 6) {
+        showAlert("Password must be at least 6 characters.");
+        return;
+      }
+
+      const btn = document.getElementById("register-submit-btn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-1">⌛</span> Creating Account...`;
+
+      try {
+        await registerUser({ fullName, studentId, department, email, phone, password });
+        showAlert("Account registered successfully! Redirecting...", false);
+        setTimeout(() => window.location.href = "index.html", 800);
+      } catch (err) {
+        console.error(err);
+        showAlert(err.message || "Registration failed. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Create Student Account</span>`;
+      }
+    });
+  </script>
+</body>
+</html>

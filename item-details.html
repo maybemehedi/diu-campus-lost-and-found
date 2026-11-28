@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details | DIU Lost & Found</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            diu: {
+              green: '#006a4e',
+              emerald: '#059669',
+              dark: '#064e3b',
+              accent: '#f59e0b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-between">
+
+  <!-- Shared Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- Main Container -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    
+    <!-- Back Button -->
+    <div class="mb-6">
+      <a href="index.html" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-emerald-700 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Back to Items Feed
+      </a>
+    </div>
+
+    <!-- Alert / Toast Banner -->
+    <div id="details-alert" class="hidden mb-6 p-4 rounded-2xl text-xs font-bold"></div>
+
+    <!-- Loading State -->
+    <div id="item-loading" class="animate-pulse bg-white rounded-3xl p-8 border border-slate-200">
+      <div class="h-64 bg-slate-200 rounded-2xl mb-6"></div>
+      <div class="h-6 bg-slate-200 rounded w-1/2 mb-3"></div>
+      <div class="h-4 bg-slate-200 rounded w-1/3"></div>
+    </div>
+
+    <!-- Error State -->
+    <div id="item-error" class="hidden text-center py-16 bg-white rounded-3xl border border-red-200 p-8">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h2 class="text-lg font-bold text-slate-800">Item Not Found</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">The item requested does not exist or has been removed.</p>
+      <a href="index.html" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">Return to Feed</a>
+    </div>
+
+    <!-- Item Content -->
+    <div id="item-content" class="hidden space-y-8">
+      
+      <!-- Main Details Card -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+          <!-- Image Section -->
+          <div class="relative bg-slate-900 min-h-[300px] flex items-center justify-center overflow-hidden">
+            <img 
+              id="detail-image" 
+              src="" 
+              alt="Item Image" 
+              class="w-full h-full object-cover max-h-[420px]"
+            >
+            <div id="detail-type-badge" class="absolute top-4 left-4"></div>
+            <div id="detail-status-badge" class="absolute top-4 right-4"></div>
+          </div>
+
+          <!-- Information Section -->
+          <div class="p-6 sm:p-8 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div>
+                <span id="detail-category" class="inline-block px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 mb-2"></span>
+                <h1 id="detail-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h1>
+              </div>
+
+              <!-- Meta List -->
+              <div class="space-y-2.5 text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-emerald-800">📍 Location:</span>
+                  <span id="detail-location" class="font-medium"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-emerald-800">📅 Date Reported:</span>
+                  <span id="detail-date" class="font-medium"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-emerald-800">👤 Reported By:</span>
+                  <span id="detail-reporter" class="font-medium"></span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="font-bold text-emerald-800 shrink-0">📞 Phone Contact:</span>
+                  <div id="detail-phone-container" class="text-slate-500 italic">
+                    <!-- Protected phone logic handled dynamically -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div>
+                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Description & Details</h3>
+                <p id="detail-description" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+              </div>
+
+              <!-- Secret Verification Question Info Banner (if Found item) -->
+              <div id="secret-notice-box" class="hidden p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs">
+                <div class="font-bold flex items-center gap-1.5 mb-1">
+                  <span>🔒</span> Verification Protected Item
+                </div>
+                <p>This item was safely found on campus. To claim it, you must correctly answer the finder's secret verification question.</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons Container -->
+            <div id="detail-actions" class="mt-6 pt-4 border-t border-slate-100">
+              <!-- Dynamically populated (Claim button, owner controls, status badge) -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- AUTO-MATCH SUGGESTIONS (Phase 6 Feature) -->
+      <div id="auto-match-section" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">✨</span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">
+                Smart DIU Auto-Match Suggestions
+              </h3>
+              <p id="auto-match-subtitle" class="text-xs text-slate-500">
+                AI matching algorithms comparing campus location, category, and keywords with potential matches.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="auto-match-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- CLAIM VERIFICATION MODAL -->
+  <div id="claim-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 text-slate-800 overflow-hidden relative">
+      
+      <!-- Close button -->
+      <button id="close-claim-modal" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+      
+      <!-- Modal Header -->
+      <div class="mb-5">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 mb-2">
+          <span>🛡️</span> Identity & Ownership Verification
+        </span>
+        <h3 class="text-xl font-black text-slate-900">Claim This Item</h3>
+        <p class="text-xs text-slate-500 mt-1">
+          To protect campus belongings, provide verifiable details that prove you are the genuine owner.
+        </p>
+      </div>
+
+      <!-- Modal Alert -->
+      <div id="modal-alert" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
+
+      <!-- Claim Form -->
+      <form id="claim-form" class="space-y-4">
+        
+        <!-- Secret Question Prompt (If Found item has one) -->
+        <div id="modal-question-box" class="hidden p-4 bg-amber-50 border border-amber-300 rounded-2xl">
+          <label class="block text-xs font-extrabold text-amber-950 uppercase tracking-wider mb-1">
+            Finder's Verification Question:
+          </label>
+          <p id="modal-question-text" class="text-xs font-bold text-amber-900 italic mb-3"></p>
+          
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Your Secret Answer <span class="text-red-500">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="modal-secret-answer" 
+            placeholder="Type your exact answer here..." 
+            class="w-full px-3.5 py-2.5 bg-white border border-amber-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none"
+          >
+        </div>
+
+        <!-- Additional Proof Input -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Additional Proof / Ownership Notes <span class="text-red-500">*</span>
+          </label>
+          <textarea 
+            id="modal-proof-text" 
+            rows="3" 
+            required
+            placeholder="Describe unique marks, serial numbers, exact contents, purchase date, or confirm your DIU Student ID matching the item..."
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Privacy Assurance -->
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-500 flex items-start gap-2">
+          <span>🔒</span>
+          <span>Your DIU Student ID and registered contact phone will only be shared with the finder once they approve your claim.</span>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex gap-2 justify-end pt-2">
+          <button type="button" id="cancel-claim-btn" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            Cancel
+          </button>
+          <button type="submit" id="submit-claim-btn" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5">
+            <span>Submit Verification Claim</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        © Daffodil International University | Lost & Found System • Ashulia Campus
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Student Services Directorate
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { renderNavbar } from "./js/navbar.js";
+    import { getItemById, findMatchingItems } from "./js/items.js";
+    import { initAuthListener } from "./js/auth.js";
+    import { submitClaim, getClaimsForItem } from "./js/claims.js";
+
+    // Mount Navbar
+    renderNavbar("details");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const itemId = urlParams.get("id");
+
+    const loadingEl = document.getElementById("item-loading");
+    const errorEl = document.getElementById("item-error");
+    const contentEl = document.getElementById("item-content");
+    const alertBanner = document.getElementById("details-alert");
+
+    let currentItem = null;
+    let currentUser = null;
+    let currentUserProfile = null;
+    let itemClaims = [];
+
+    function showBanner(msg, isError = true) {
+      alertBanner.textContent = msg;
+      alertBanner.className = `mb-6 p-4 rounded-2xl text-xs font-bold ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`;
+      alertBanner.classList.remove("hidden");
+    }
+
+    if (!itemId) {
+      loadingEl.classList.add("hidden");
+      errorEl.classList.remove("hidden");
+    } else {
+      initAuthListener(async (user, profile) => {
+        currentUser = user;
+        currentUserProfile = profile;
+        await refreshItemDetails();
+      });
+    }
+
+    async function refreshItemDetails() {
+      try {
+        currentItem = await getItemById(itemId);
+        if (!currentItem) {
+          loadingEl.classList.add("hidden");
+          errorEl.classList.remove("hidden");
+          return;
+        }
+
+        itemClaims = await getClaimsForItem(itemId);
+        renderDetails(currentItem, itemClaims);
+
+        // Load Auto-Match recommendations
+        loadAutoMatches(currentItem);
+      } catch (err) {
+        console.error(err);
+        loadingEl.classList.add("hidden");
+        errorEl.classList.remove("hidden");
+      }
+    }
+
+    function renderDetails(item, claims) {
+      loadingEl.classList.add("hidden");
+      contentEl.classList.remove("hidden");
+
+      // Image & Title
+      document.getElementById("detail-image").src = item.imageUrl || "public/images/default-item.svg";
+      document.getElementById("detail-image").onerror = function() { this.src = "public/images/default-item.svg"; };
+      document.getElementById("detail-title").textContent = item.title;
+      document.getElementById("detail-category").textContent = item.category;
+      document.getElementById("detail-location").textContent = item.location;
+      document.getElementById("detail-date").textContent = item.date || "Recent";
+      document.getElementById("detail-description").textContent = item.description;
+
+      const reporterDept = item.reporterDepartment ? ` (${item.reporterDepartment})` : "";
+      document.getElementById("detail-reporter").textContent = `${item.reporterName}${reporterDept} [${item.reporterStudentId || 'DIU'}]`;
+
+      // Type Badge
+      const isLost = item.type === "lost";
+      document.getElementById("detail-type-badge").innerHTML = isLost 
+        ? `<span class="px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white shadow-md flex items-center gap-1"><span>🔍</span> LOST ITEM</span>`
+        : `<span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white shadow-md flex items-center gap-1"><span>🎁</span> FOUND ITEM</span>`;
+
+      // Status Badge
+      const statusBadgeContainer = document.getElementById("detail-status-badge");
+      if (item.status === "open") {
+        statusBadgeContainer.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-green-500 text-white shadow-md">🟢 Open</span>`;
+      } else if (item.status === "claimed") {
+        statusBadgeContainer.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500 text-white shadow-md">🔵 Claimed</span>`;
+      } else {
+        statusBadgeContainer.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-600 text-white shadow-md">⚪ Returned</span>`;
+      }
+
+      // Check user relationships
+      const isOwner = currentUser && currentUser.uid === item.userId;
+      const myClaim = currentUser ? claims.find(c => c.claimantId === currentUser.uid) : null;
+      const hasApprovedClaim = myClaim && myClaim.status === "approved";
+
+      // Phone Security: ONLY revealed if poster or approved claim
+      const phoneContainer = document.getElementById("detail-phone-container");
+      if (isOwner) {
+        phoneContainer.innerHTML = `<span class="text-slate-900 font-mono font-bold">${item.reporterPhone || 'No phone registered'}</span> <span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Your Post</span>`;
+      } else if (hasApprovedClaim) {
+        phoneContainer.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-800 font-mono font-bold text-sm bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
+              📞 ${item.reporterPhone || 'Phone on file'}
+            </span>
+            <a href="tel:${item.reporterPhone}" class="px-2 py-0.5 bg-emerald-600 text-white text-[11px] font-bold rounded-lg hover:bg-emerald-700">Call</a>
+            <a href="https://wa.me/${(item.reporterPhone || '').replace(/\D/g, '')}" target="_blank" class="px-2 py-0.5 bg-green-500 text-white text-[11px] font-bold rounded-lg hover:bg-green-600">WhatsApp</a>
+          </div>
+        `;
+      } else {
+        phoneContainer.innerHTML = `<span class="text-slate-500 italic">🔒 Hidden for privacy (revealed upon verified claim approval)</span>`;
+      }
+
+      // Secret Question Notice
+      if (item.type === "found") {
+        document.getElementById("secret-notice-box").classList.remove("hidden");
+      }
+
+      // Action Area
+      const actionsContainer = document.getElementById("detail-actions");
+      if (isOwner) {
+        actionsContainer.innerHTML = `
+          <div class="flex items-center justify-between p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl">
+            <div class="text-xs text-emerald-800">
+              <span class="font-bold">You posted this notice.</span>
+              <p class="text-[11px] text-emerald-700">Review pending claims or mark as returned in your dashboard.</p>
+            </div>
+            <a href="dashboard.html" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-sm">
+              Manage in Dashboard
+            </a>
+          </div>
+        `;
+      } else if (hasApprovedClaim) {
+        actionsContainer.innerHTML = `
+          <div class="p-4 bg-emerald-50 border-2 border-emerald-400 rounded-2xl text-xs text-emerald-900 space-y-1">
+            <p class="font-extrabold text-sm flex items-center gap-1.5">
+              <span>🎉</span> Your Claim Has Been Approved!
+            </p>
+            <p>The finder has verified your answer. Please call or message the finder using the contact phone number above to arrange a safe on-campus handover.</p>
+          </div>
+        `;
+      } else if (myClaim && myClaim.status === "pending") {
+        actionsContainer.innerHTML = `
+          <div class="p-4 bg-amber-50 border border-amber-300 rounded-2xl text-xs text-amber-900 flex items-center justify-between">
+            <div>
+              <span class="font-bold">Your claim is pending review.</span>
+              <p class="text-[11px] text-amber-700">The finder has been notified to check your secret answer.</p>
+            </div>
+            <a href="dashboard.html" class="px-3 py-1.5 bg-amber-700 text-white rounded-xl text-xs font-semibold">View Status</a>
+          </div>
+        `;
+      } else if (item.status !== "open") {
+        actionsContainer.innerHTML = `
+          <div class="p-3 bg-slate-100 rounded-2xl text-center text-xs font-medium text-slate-600">
+            This item is currently marked as <strong class="text-slate-800 uppercase">${item.status}</strong>. New claims are closed.
+          </div>
+        `;
+      } else {
+        // Active item - Show "This is mine / Claim Item" button
+        actionsContainer.innerHTML = `
+          <button 
+            id="open-claim-modal-btn"
+            class="w-full py-3.5 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+          >
+            <span>🙋</span>
+            <span>This is mine! (Claim Item)</span>
+          </button>
+        `;
+
+        document.getElementById("open-claim-modal-btn")?.addEventListener("click", () => {
+          if (!currentUser) {
+            alert("Please login first with your DIU account to claim this item.");
+            window.location.href = "auth.html";
+            return;
+          }
+          openClaimModal(item);
+        });
+      }
+    }
+
+    // Load Auto-Matches
+    async function loadAutoMatches(item) {
+      const targetType = item.type === "lost" ? "Found" : "Lost";
+      document.getElementById("auto-match-subtitle").textContent = 
+        `Automatically suggesting open ${targetType} items matching category (${item.category}) or location (${item.location}).`;
+
+      const matches = await findMatchingItems(item);
+      const grid = document.getElementById("auto-match-grid");
+
+      if (matches.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-50 rounded-2xl p-6 text-center border border-dashed border-slate-200">
+            <p class="text-xs font-medium text-slate-500">No matching ${targetType.toLowerCase()} items found at the moment.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = matches.map(m => {
+        const candidate = m.item;
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow transition flex gap-3.5 items-center">
+            <img 
+              src="${candidate.imageUrl || 'public/images/default-item.svg'}" 
+              alt="${candidate.title}" 
+              class="w-20 h-20 object-cover rounded-xl border border-slate-100 shrink-0"
+              onerror="this.src='public/images/default-item.svg'"
+            >
+            <div class="flex-grow min-w-0">
+              <div class="flex flex-wrap gap-1 mb-1">
+                ${m.reasons.map(r => `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${r}</span>`).join("")}
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                ${candidate.title}
+              </h4>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                📍 ${candidate.location} • 📅 ${candidate.date || 'Recent'}
+              </p>
+              <a 
+                href="item-details.html?id=${candidate.id}" 
+                class="inline-block mt-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline"
+              >
+                Inspect this item &rarr;
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Modal Logic
+    const claimModal = document.getElementById("claim-modal");
+    const closeClaimModal = document.getElementById("close-claim-modal");
+    const cancelClaimBtn = document.getElementById("cancel-claim-btn");
+    const modalQuestionBox = document.getElementById("modal-question-box");
+    const modalQuestionText = document.getElementById("modal-question-text");
+    const modalSecretAnswer = document.getElementById("modal-secret-answer");
+    const modalProofText = document.getElementById("modal-proof-text");
+    const modalAlert = document.getElementById("modal-alert");
+    const submitClaimBtn = document.getElementById("submit-claim-btn");
+
+    function openClaimModal(item) {
+      modalAlert.classList.add("hidden");
+      modalProofText.value = "";
+      modalSecretAnswer.value = "";
+
+      if (item.type === "found" && item.secretQuestion) {
+        modalQuestionBox.classList.remove("hidden");
+        modalQuestionText.textContent = `"${item.secretQuestion}"`;
+        modalSecretAnswer.required = true;
+      } else {
+        modalQuestionBox.classList.add("hidden");
+        modalSecretAnswer.required = false;
+      }
+
+      claimModal.classList.remove("hidden");
+    }
+
+    function hideClaimModal() {
+      claimModal.classList.add("hidden");
+    }
+
+    closeClaimModal.addEventListener("click", hideClaimModal);
+    cancelClaimBtn.addEventListener("click", hideClaimModal);
+
+    // Submit Claim Form
+    document.getElementById("claim-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!currentUser) {
+        window.location.href = "auth.html";
+        return;
+      }
+
+      const secretAnswer = modalSecretAnswer.value.trim();
+      const additionalProof = modalProofText.value.trim();
+
+      if (currentItem.type === "found" && currentItem.secretQuestion && !secretAnswer) {
+        modalAlert.textContent = "Please answer the finder's verification question.";
+        modalAlert.className = "mb-4 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200";
+        modalAlert.classList.remove("hidden");
+        return;
+      }
+
+      submitClaimBtn.disabled = true;
+      submitClaimBtn.innerHTML = `<span class="animate-spin mr-1">⌛</span> Submitting...`;
+
+      try {
+        await submitClaim({
+          itemId: currentItem.id,
+          itemTitle: currentItem.title,
+          itemPosterId: currentItem.userId,
+          itemPosterPhone: currentItem.reporterPhone,
+          claimantProfile: currentUserProfile || {
+            uid: currentUser.uid,
+            fullName: currentUser.displayName || "DIU Student",
+            email: currentUser.email,
+            studentId: "N/A"
+          },
+          secretAnswer,
+          additionalProof
+        });
+
+        hideClaimModal();
+        showBanner("Claim submitted successfully! The finder will review your verification answer.", false);
+        await refreshItemDetails();
+      } catch (err) {
+        console.error(err);
+        modalAlert.textContent = err.message || "Failed to submit claim. Please try again.";
+        modalAlert.className = "mb-4 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200";
+        modalAlert.classList.remove("hidden");
+      } finally {
+        submitClaimBtn.disabled = false;
+        submitClaimBtn.innerHTML = `<span>Submit Verification Claim</span>`;
+      }
+    });
+  </script>
+</body>
+</html>
